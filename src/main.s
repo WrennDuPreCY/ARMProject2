@@ -3,8 +3,53 @@
 .global main
 .type main, %function
 main:
-    // TODO: replace this branch with your implementation.
-    b not_implemented
+    // Save registers and return address
+    stp x29, x30, [sp, #-32]!
+    mov x29, sp
+    stp x19, x20, [sp, #16]
+
+    // Load the address of demo_array
+    adrp x19, demo_array
+    add x19, x19, :lo12:demo_array
+
+    // Load the address of demo_length
+    adrp x20, demo_length
+    add x20, x20, :lo12:demo_length
+
+    // Set up arguments for insert
+    mov x0, x19
+    ldr x1, [x20]
+
+    adrp x2, demo_capacity
+    add x2, x2, :lo12:demo_capacity
+    ldr x2, [x2]
+
+    mov x3, #5
+
+    // Insert 5
+    bl insert
+
+    // Store updated length
+    str x0, [x20]
+
+    // Set up arguments for delete
+    mov x0, x19
+    ldr x1, [x20]
+    mov x2, #0
+
+    // Delete 0
+    bl delete
+
+    // Store updated length
+    str x0, [x20]
+
+    // Return success
+    mov x0, #0
+
+    // Restore registers and stack pointer
+    ldp x19, x20, [sp, #16]
+    ldp x29, x30, [sp], #32
+    ret
 .size main, .-main
 .section .note.GNU-stack,"",@progbits
 
